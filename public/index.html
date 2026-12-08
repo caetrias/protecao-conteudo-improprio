@@ -17,7 +17,7 @@
       href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=8" />
+    <link rel="stylesheet" href="styles.css?v=9" />
   </head>
 
   <body>
@@ -69,23 +69,21 @@
         <div class="container">
           <h1>Guia para Proteger Seu Filho de <em>Conteúdos Impróprios</em> no Celular</h1>
 
-          <div class="intro" data-estado="mudo">
+          <div class="intro" data-estado="som">
             <video
               class="intro-video"
               src="video-intro.mp4"
               poster="video-intro.jpg"
               width="720"
               height="720"
-              muted
               playsinline
-              loop
-              preload="metadata"
-              aria-label="Vídeo de boas-vindas"
+              preload="auto"
+              aria-label="Vídeo de boas-vindas. Toque para pausar."
             ></video>
-            <button class="intro-som" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" /><path d="m23 9-6 6M17 9l6 6" /></svg>
-              Toque para ouvir
-            </button>
+            <button class="intro-som" type="button" aria-pressed="false"></button>
+            <span class="intro-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" /></svg>
+            </span>
           </div>
         </div>
       </section>
@@ -850,6 +848,6 @@
       </div>
     </footer>
 
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=7"></script>
   </body>
 </html>

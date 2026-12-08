@@ -175,8 +175,42 @@ button {
   outline: 3px solid var(--branco);
   outline-offset: 2px;
 }
+.intro-video {
+  cursor: pointer;
+}
+/* som ligado: botão discreto (o pai só usa se quiser desligar) */
 .intro[data-estado="som"] .intro-som {
+  left: auto;
+  right: 12px;
+  transform: none;
+  padding: 8px 14px;
+  min-height: 40px;
+  font-size: 0.85rem;
+  background: rgba(31, 41, 55, 0.6);
+  box-shadow: none;
+}
+.intro-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 72px;
+  height: 72px;
   display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--rosa);
+  color: var(--branco);
+  box-shadow: var(--sombra-forte);
+  pointer-events: none;
+}
+.intro-play svg {
+  width: 32px;
+  height: 32px;
+  margin-left: 4px;
+}
+.intro.parado .intro-play {
+  display: flex;
 }
 
 /* ---------- Nota ECA Digital ---------- */
