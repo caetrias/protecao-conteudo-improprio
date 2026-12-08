@@ -45,6 +45,7 @@ export default {
         return new Response("Não autorizado", { status: 401 });
       }
       const resposta = await env.ASSETS.fetch(request);
+      if (pathname.endsWith(".mp4")) return servirVideo(request, resposta);
       const nova = new Response(resposta.body, resposta);
       nova.headers.set("Cache-Control", "private, no-store");
       return nova;
@@ -296,5 +297,43 @@ function json(dados, status = 200, extra = {}) {
 function html(corpo) {
   return new Response(corpo, {
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+/* ---------- Vídeo ---------- */
+
+// O Safari (iPhone) só toca vídeo se o servidor responder a pedidos por
+// trechos (cabeçalho Range → 206 Partial Content).
+async function servirVideo(request, resposta) {
+  const range = request.headers.get("Range");
+  if (resposta.status !== 200 || !range) {
+    const nova = new Response(resposta.body, resposta);
+    nova.headers.set("Accept-Ranges", "bytes");
+    nova.headers.set("Cache-Control", "private, max-age=86400");
+    return nova;
+  }
+  const dados = await resposta.arrayBuffer();
+  const total = dados.byteLength;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  let inicio, fim;
+  if (m && m[1] !== "") {
+    inicio = Number(m[1]);
+    fim = m[2] !== "" ? Math.min(Number(m[2]), total - 1) : total - 1;
+  } else if (m && m[2] !== "") {
+    inicio = Math.max(0, total - Number(m[2]));
+    fim = total - 1;
+  }
+  if (inicio === undefined || inicio > fim || inicio >= total) {
+    return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${total}` } });
+  }
+  return new Response(dados.slice(inicio, fim + 1), {
+    status: 206,
+    headers: {
+      "Content-Type": resposta.headers.get("Content-Type") || "video/mp4",
+      "Content-Length": String(fim - inicio + 1),
+      "Content-Range": `bytes ${inicio}-${fim}/${total}`,
+      "Accept-Ranges": "bytes",
+      "Cache-Control": "private, max-age=86400",
+    },
   });
 }

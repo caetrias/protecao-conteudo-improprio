@@ -2,3 +2,6 @@
 node_modules/
 .wrangler/
 .dev.vars
+
+# vídeo original (bruto); o site usa public/video-intro.mp4
+*.mov

@@ -258,8 +258,64 @@
     atualizarBloqueios();
   }
 
+  /* ---------- Vídeo de abertura ---------- */
+  // Navegadores só deixam o vídeo começar sozinho se estiver mudo.
+  // Toque no botão: volta ao início com som e mostra os controles.
+
+  function montarIntro() {
+    var caixa = document.querySelector(".intro");
+    if (!caixa) return;
+    var video = caixa.querySelector("video");
+    var botao = caixa.querySelector(".intro-som");
+    var visivel = false;
+    var pausadoPeloPai = false;
+    var calmo =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function tocar() {
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+
+    botao.addEventListener("click", function () {
+      caixa.setAttribute("data-estado", "som");
+      video.loop = false;
+      video.muted = false;
+      video.controls = true;
+      video.currentTime = 0;
+      pausadoPeloPai = false;
+      tocar();
+    });
+
+    video.addEventListener("pause", function () {
+      // pausa vinda do próprio pai (controles), não da rolagem
+      if (visivel && video.controls) pausadoPeloPai = true;
+    });
+    video.addEventListener("play", function () {
+      pausadoPeloPai = false;
+    });
+
+    // Só toca enquanto está na tela
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        function (entradas) {
+          visivel = entradas[0].isIntersecting;
+          if (!visivel) {
+            if (!video.paused) video.pause();
+          } else if (!pausadoPeloPai && !(calmo && video.muted)) {
+            tocar();
+          }
+        },
+        { threshold: 0.5 }
+      ).observe(video);
+    } else if (!calmo) {
+      tocar();
+    }
+  }
+
   /* ---------- Início ---------- */
 
+  montarIntro();
   montarVideos();
   montarTarefas();
 
