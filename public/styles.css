@@ -203,7 +203,7 @@ button {
 .intro-capa-play svg {
   width: 32px;
   height: 32px;
-  margin-left: 4px;
+  display: block;
 }
 .intro-capa:hover .intro-capa-play,
 .intro-capa:focus-visible .intro-capa-play {
@@ -289,7 +289,7 @@ button {
 .intro-play svg {
   width: 32px;
   height: 32px;
-  margin-left: 4px;
+  display: block;
 }
 .intro.parado .intro-play {
   display: flex;
