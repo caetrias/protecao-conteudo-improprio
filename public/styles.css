@@ -132,7 +132,7 @@ button {
   position: relative;
   width: 100%;
   max-width: 420px;
-  margin: 20px auto 0;
+  margin: 24px auto 0;
   aspect-ratio: 1 / 1;
   border-radius: var(--raio);
   overflow: hidden;
@@ -144,27 +144,119 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  cursor: pointer;
 }
+
+/* Antes de tocar: anel rosa pulsando em volta + capa com chamada */
+.intro[data-estado="inicio"] {
+  overflow: visible;
+  animation: intro-pulso 2.2s ease-out infinite;
+}
+.intro[data-estado="inicio"] .intro-video {
+  border-radius: var(--raio);
+}
+@keyframes intro-pulso {
+  0% {
+    box-shadow: 0 0 0 0 rgba(227, 65, 129, 0.55), var(--sombra-forte);
+  }
+  70% {
+    box-shadow: 0 0 0 16px rgba(227, 65, 129, 0), var(--sombra-forte);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(227, 65, 129, 0), var(--sombra-forte);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro[data-estado="inicio"] {
+    box-shadow: 0 0 0 4px var(--rosa), var(--sombra-forte);
+  }
+}
+
+.intro-capa {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 24px 20px 20px;
+  border: 0;
+  border-radius: var(--raio);
+  background: linear-gradient(180deg, rgba(31, 41, 55, 0) 45%, rgba(31, 41, 55, 0.45) 100%);
+  color: var(--branco);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.intro-capa-play {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--rosa);
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.35), var(--sombra-forte);
+  transition: transform 0.15s ease;
+}
+.intro-capa-play svg {
+  width: 32px;
+  height: 32px;
+  margin-left: 4px;
+}
+.intro-capa:hover .intro-capa-play,
+.intro-capa:focus-visible .intro-capa-play {
+  transform: scale(1.06);
+}
+/* cartão sólido: cobre a legenda que vem gravada no vídeo */
+.intro-capa-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 22px;
+  border-radius: var(--raio-sm);
+  background: var(--branco);
+  color: var(--texto);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+.intro-capa-texto strong {
+  font-family: "Quicksand", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--rosa-escuro);
+}
+.intro-capa-texto span {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+.intro-capa:focus-visible {
+  outline: 3px solid var(--rosa);
+  outline-offset: 4px;
+}
+.intro:not([data-estado="inicio"]) .intro-capa {
+  display: none;
+}
+
+/* Tocando: botão discreto para desligar/ligar o som */
 .intro-som {
   position: absolute;
-  left: 50%;
-  top: 14px; /* em cima: a legenda do vídeo fica embaixo */
-  transform: translateX(-50%);
+  top: 12px;
+  right: 12px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 18px;
+  min-height: 40px;
+  padding: 8px 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--rosa);
+  background: rgba(31, 41, 55, 0.6);
   color: var(--branco);
   font: inherit;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 .intro-som svg {
   width: 20px;
@@ -175,20 +267,10 @@ button {
   outline: 3px solid var(--branco);
   outline-offset: 2px;
 }
-.intro-video {
-  cursor: pointer;
+.intro[data-estado="inicio"] .intro-som {
+  display: none;
 }
-/* som ligado: botão discreto (o pai só usa se quiser desligar) */
-.intro[data-estado="som"] .intro-som {
-  left: auto;
-  right: 12px;
-  transform: none;
-  padding: 8px 14px;
-  min-height: 40px;
-  font-size: 0.85rem;
-  background: rgba(31, 41, 55, 0.6);
-  box-shadow: none;
-}
+
 .intro-play {
   position: absolute;
   inset: 0;

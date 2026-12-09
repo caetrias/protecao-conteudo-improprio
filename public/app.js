@@ -259,9 +259,9 @@
   }
 
   /* ---------- Vídeo de abertura ---------- */
-  // Tenta começar com som. Se o navegador bloquear (iPhone sempre bloqueia
-  // som sem um toque antes), começa mudo e o botão vira "Toque para ouvir".
-  // Toque no vídeo: pausa / continua.
+  // Fica parado com uma capa ("Comece por aqui"). O toque na capa inicia
+  // com som (navegadores só liberam som depois de um toque).
+  // Depois: botão liga/desliga o som; toque no vídeo pausa/continua.
 
   var SVG_SOM =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /></svg>';
@@ -272,53 +272,40 @@
     var caixa = document.querySelector(".intro");
     if (!caixa) return;
     var video = caixa.querySelector("video");
+    var capa = caixa.querySelector(".intro-capa");
     var botao = caixa.querySelector(".intro-som");
-    var visivel = false;
+    var comecou = false;
     var pausadoPeloPai = false;
-    var jaOuviu = false; // já tocou com som alguma vez
 
     function pintar() {
+      if (!comecou) return;
       var mudo = video.muted;
       caixa.setAttribute("data-estado", mudo ? "mudo" : "som");
       botao.setAttribute("aria-pressed", mudo ? "false" : "true");
-      botao.innerHTML = mudo
-        ? SVG_MUDO + (jaOuviu ? "Ligar som" : "Toque para ouvir")
-        : SVG_SOM + "Desligar som";
+      botao.innerHTML = mudo ? SVG_MUDO + "Ligar som" : SVG_SOM + "Desligar som";
       caixa.classList.toggle("parado", video.paused && (pausadoPeloPai || video.ended));
     }
 
     function tocar() {
       var p = video.play();
-      if (!p || !p.then) return;
-      p.then(function () {
-        if (!video.muted) jaOuviu = true;
-        pintar();
-      }).catch(function (e) {
-        if (e && e.name === "NotAllowedError" && !video.muted) {
-          // som bloqueado: segue mudo, em loop, até o pai tocar no botão
-          video.muted = true;
-          video.loop = true;
-          pintar();
-          tocar();
-        }
-      });
+      if (p && p.catch) p.catch(function () {});
     }
 
+    capa.addEventListener("click", function () {
+      comecou = true;
+      video.muted = false;
+      video.currentTime = 0;
+      tocar();
+      pintar();
+    });
+
     botao.addEventListener("click", function () {
-      if (video.muted) {
-        video.muted = false;
-        video.loop = false;
-        if (!jaOuviu) video.currentTime = 0; // perdeu o começo: volta
-        jaOuviu = true;
-        pausadoPeloPai = false;
-        tocar();
-      } else {
-        video.muted = true;
-      }
+      video.muted = !video.muted;
       pintar();
     });
 
     video.addEventListener("click", function () {
+      if (!comecou) return;
       if (video.paused) {
         pausadoPeloPai = false;
         if (video.ended) video.currentTime = 0;
@@ -329,19 +316,16 @@
       }
     });
 
-    video.addEventListener("play", pintar);
-    video.addEventListener("pause", pintar);
-    video.addEventListener("ended", pintar);
-    video.addEventListener("volumechange", pintar);
+    ["play", "pause", "ended", "volumechange"].forEach(function (ev) {
+      video.addEventListener(ev, pintar);
+    });
 
-    pintar();
-
-    // Só toca enquanto está na tela
+    // Depois de iniciado: pausa ao sair da tela e continua ao voltar
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(
         function (entradas) {
-          visivel = entradas[0].isIntersecting;
-          if (!visivel) {
+          if (!comecou) return;
+          if (!entradas[0].isIntersecting) {
             if (!video.paused) video.pause();
           } else if (!pausadoPeloPai && !video.ended) {
             tocar();
@@ -349,8 +333,6 @@
         },
         { threshold: 0.5 }
       ).observe(video);
-    } else {
-      tocar();
     }
   }
 
